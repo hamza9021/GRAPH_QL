@@ -1,5 +1,6 @@
 import { useQuery,useMutation } from "@apollo/client/react";
 import { gql } from "@apollo/client";
+import { useState } from "react";
 
 const GET_USERS = gql`
   query GetUsers {
@@ -23,7 +24,34 @@ const GET_USER_BY_ID = gql`
   }
 `;
 
+const CREATE_USER = gql`
+  mutation CreateUser($name: String!, $age: Int!, $isMarried: Boolean!) {
+    createUser(name: $name, age: $age, isMarried: $isMarried) {
+      name
+      age
+      isMarried
+    }
+  }
+`
+
 function App() {
+
+  const [user,setUser] = useState({name:"",age:""})
+  const [createUser] = useMutation(CREATE_USER);
+
+  const handleCreateUserData = ()=>{
+    console.log(user)
+    createUser({
+      variables:{
+        name:user.name,
+        age:Number(user.age),
+        isMarried:false
+      }
+    })
+  }
+  
+
+
   const { data: getUserData, error: getUserError, loading: getUserLoading } = useQuery(GET_USERS);
 
   const { data: getUserDataById, error: getUserDataByIdError, loading: getUserDataByIdLoading } = useQuery(GET_USER_BY_ID, {
@@ -45,6 +73,16 @@ function App() {
   return (
     <>
       <h1>GraphQL</h1>
+
+
+
+      <h3>Create User</h3>
+      <div>
+        <input type="text" placeholder="Enter name" name="name" onChange={(e)=>{setUser({...user,name:e.target.value})}}/>
+        <input type="number" placeholder="Enter Age" name="age" onChange={(e)=>{setUser({...user,age:e.target.value})}} />
+
+        <button onClick={handleCreateUserData}>Create User</button>
+      </div>
       
       <h3>ALL USERS</h3>
       {getUserData?.getUsers?.map((user) => (
